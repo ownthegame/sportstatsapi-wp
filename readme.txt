@@ -2,15 +2,17 @@
 Contributors: modulout
 Tags: live scores, football, soccer, league table, fixtures
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Live scores, league tables and fixtures for football, soccer, NBA, NFL and more: free widgets as blocks and shortcodes, with live data.
+Free live score, league table and fixtures widgets for football (soccer), NBA, NFL, NHL and more, as blocks and shortcodes with live data.
 
 == Description ==
+
+Show **live scores**, **league tables** and **fixtures** on your WordPress site: a Premier League table, live football scores, NBA results, an NFL schedule or your team's next match with a countdown. Every widget is a block for the block editor and a shortcode, and the data updates live.
 
 SportStatsAPI (https://sportstatsapi.com) is a brand of Modulout LLC, the author of this plugin.
 
@@ -86,6 +88,14 @@ Free, with the free key from Connect: league table, live scores, fixtures, resul
 = Does the plugin send data anywhere? =
 
 Only to SportStatsAPI, the service that draws the widgets. See "External services" above for what is sent and when. The plugin sets no cookies and does no tracking.
+
+= How do I add a Premier League table to my site? =
+
+Connect the site (Settings → SportStatsAPI → Connect, free), add the "League table" block and type "Premier League" in its competition search. Or use the shortcode `[sportstatsapi widget="table" competition="england--premier-league"]`.
+
+= Which sports and leagues are covered? =
+
+With the free key: the free competitions, including the Premier League, Bundesliga, LaLiga, Serie A, Ligue 1, MLS, the Champions League, NBA, NHL, MLB, NFL and EuroLeague. With a paid plan: about 3,000 competitions, plus tennis.
 
 = Where do I find competition keys and team names? =
 
