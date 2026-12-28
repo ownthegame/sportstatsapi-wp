@@ -77,8 +77,8 @@ function sportstatsapi_settings() {
 function sportstatsapi_key() {
 	$key   = sportstatsapi_clean( 'key', sportstatsapi_settings()['key'] );
 	$error = '' === $key ? '' : sportstatsapi_key_error( $key );
-	// VIEW_LIMIT keeps the key: the widget itself tells visitors the free views are used up.
-	return ( '' !== $error && 'VIEW_LIMIT' !== $error ) ? '' : $key;
+	// The others keep the key: the widget itself tells visitors, and comes back at once when it is solved.
+	return in_array( $error, array( 'UNKNOWN_KEY', 'WRONG_WEBSITE' ), true ) ? '' : $key;
 }
 
 /**
@@ -114,6 +114,7 @@ function sportstatsapi_check_key() {
 	$key = sportstatsapi_clean( 'key', sportstatsapi_settings()['key'] );
 	if ( '' === $key ) {
 		delete_option( 'sportstatsapi_key_state' );
+		sportstatsapi_forget_account();
 		wp_clear_scheduled_hook( 'sportstatsapi_check_key' );
 		return;
 	}
@@ -140,7 +141,7 @@ function sportstatsapi_check_key() {
 	$error = isset( $body['error']['code'] ) ? (string) $body['error']['code'] : '';
 	if ( 200 === $code ) {
 		$error = '';
-	} elseif ( ! in_array( $error, array( 'UNKNOWN_KEY', 'WRONG_WEBSITE', 'VIEW_LIMIT' ), true ) ) {
+	} elseif ( ! in_array( $error, array( 'UNKNOWN_KEY', 'WRONG_WEBSITE', 'DOMAIN_NOT_ALLOWED', 'DOMAIN_REQUIRED', 'VIEW_LIMIT', 'ALLOWANCE_USED', 'CREDIT_REQUIRED' ), true ) ) {
 		return;
 	}
 	update_option(
@@ -439,10 +440,16 @@ function sportstatsapi_fallback( array $attrs ) {
 		'ticker'     => 'ticker',
 		'next-match' => 'nextmatch',
 	);
-	// Paid keys only: a free key's views are counted by the script in the visitor's
-	// browser, so a server fetch must not use it.
-	if ( ! isset( $kinds[ $attrs['widget'] ], $attrs['key'] ) || 0 !== strpos( $attrs['key'], 'wk_live_' ) ) {
+	if ( ! isset( $kinds[ $attrs['widget'] ], $attrs['key'] ) ) {
 		return '';
+	}
+	// Paid plans only: a pasted paid key, or a connected site whose account has a plan.
+	// A free account's server never asks.
+	if ( 0 !== strpos( $attrs['key'], 'wk_live_' ) ) {
+		$status = sportstatsapi_status();
+		if ( empty( $status['plans'] ) ) {
+			return '';
+		}
 	}
 	$query = array(
 		'w'    => $kinds[ $attrs['widget'] ],
@@ -462,24 +469,81 @@ function sportstatsapi_fallback( array $attrs ) {
 	$cache = 'sportstatsapi_fb_' . md5( $url );
 	$html  = get_transient( $cache );
 	if ( false === $html ) {
+		$res = sportstatsapi_fallback_get( $url, $headers );
+		if ( null === $res ) { // Not asked now: a later page view asks.
+			return '';
+		}
 		$html = '';
-		$res  = wp_remote_get(
-			$url,
-			array(
-				'timeout' => 5,
-				'headers' => $headers,
-			)
-		);
+		// Longer than the pause after a failure, so the next try is another widget:
+		// one that always fails does not keep the others from their data.
+		$keep = 5 * MINUTE_IN_SECONDS;
 		if ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) ) {
 			$body = json_decode( wp_remote_retrieve_body( $res ), true );
-			if ( is_array( $body ) && ! empty( $body['data'] ) ) {
-				$html = sportstatsapi_fallback_html( $body['data'] );
+			if ( isset( $body['data'] ) && is_array( $body['data'] ) ) {
+				// With our credit link (free, Basic, a plan that ended): not part of the plan.
+				$credit = ! isset( $body['data']['branding'] ) || $body['data']['branding'];
+				$html   = $credit ? '' : sportstatsapi_fallback_html( $body['data'] );
+				$keep   = $credit ? HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS;
 			}
 		}
-		// A failure is kept 2 minutes, so a down API is not asked on every page view.
-		set_transient( $cache, $html, '' === $html ? 2 * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+		set_transient( $cache, $html, $keep );
 	}
 	return '' === $html ? '' : '<noscript>' . $html . '</noscript>';
+}
+
+/**
+ * Asks the API while a visitor waits: 2 seconds a request, 3 seconds a page view
+ * together. When it does not answer, nobody asks again for 2 minutes, then one
+ * visitor does.
+ *
+ * @param string $url     Address.
+ * @param array  $headers Headers.
+ * @return array|WP_Error|null Null: not asked.
+ */
+function sportstatsapi_fallback_get( $url, array $headers ) {
+	global $wpdb;
+	static $spent = 0;
+
+	$timeout = min( 2, 3 - $spent );
+	if ( $timeout < 1 ) { // WordPress waits at least 1 second.
+		return null;
+	}
+	$pause = get_option( 'sportstatsapi_api_pause' ); // Until when; stays until the API answers again.
+	if ( false !== $pause ) {
+		if ( (int) $pause > time() ) {
+			return null;
+		}
+		// Of all visitors at this moment, the one that moves the pause on asks.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare and set in one step; the cache is cleared below.
+		$mine = $wpdb->update(
+			$wpdb->options,
+			array( 'option_value' => (string) ( time() + 2 * MINUTE_IN_SECONDS ) ),
+			array(
+				'option_name'  => 'sportstatsapi_api_pause',
+				'option_value' => (string) $pause,
+			)
+		);
+		wp_cache_delete( 'sportstatsapi_api_pause', 'options' );
+		if ( ! $mine ) {
+			return null;
+		}
+	}
+	$start  = microtime( true );
+	$res    = wp_remote_get(
+		$url,
+		array(
+			'timeout'     => $timeout,
+			'redirection' => 0,
+			'headers'     => $headers,
+		)
+	);
+	$spent += microtime( true ) - $start;
+	if ( is_wp_error( $res ) ? 2 === $timeout : wp_remote_retrieve_response_code( $res ) >= 500 ) { // Less than 2 seconds were our limit, not the API.
+		update_option( 'sportstatsapi_api_pause', (string) ( time() + 2 * MINUTE_IN_SECONDS ), false );
+	} elseif ( false !== $pause && ! is_wp_error( $res ) ) {
+		delete_option( 'sportstatsapi_api_pause' );
+	}
+	return $res;
 }
 
 /**

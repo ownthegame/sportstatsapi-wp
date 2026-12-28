@@ -4,7 +4,7 @@ Tags: live scores, football, soccer, league table, fixtures
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,17 +29,18 @@ Free (with the free key from Connect):
 * Next match: a team's next match with a countdown.
 * Team calendar: a team's matches, for visitors to add to their calendar.
 
-With a paid SportStatsAPI plan: match centre, match facts, match preview, head to head, box score, team form, club season, squad, injuries and suspensions, season race, top players, player card and tennis.
+With a SportStatsAPI plan from One sport on: match centre, match facts, match preview, head to head, box score, team form, club season, squad, injuries and suspensions, season race, top players, player card and tennis.
 
-Connect your site once (Settings → SportStatsAPI → Connect) to get the free key: the six free widgets for the free competitions (Premier League, Bundesliga, LaLiga, Serie A, Ligue 1, MLS, NBA, NHL, MLB, NFL, EuroLeague, the Champions League and more), 25,000 views a month. A paid key opens every widget, about 3,000 competitions, your accent colour and no credit link. Until the site is connected, no widget is shown: the editor shows a "Connect" notice in its place.
+Connect your site once (Settings → SportStatsAPI → Connect) to get the free key: the six free widgets for the free competitions (Premier League, Bundesliga, LaLiga, Serie A, Ligue 1, MLS, NBA, NHL, MLB, NFL, EuroLeague, the Champions League and more), with a number of views a month that your account page and the plugin's settings show. The Basic plan opens the six widgets for every competition of its sport; larger plans open every widget, your accent colour and no credit link. When your plan changes, the connected site follows by itself. Until the site is connected, no widget is shown: the editor shows a "Connect" notice in its place.
 
 = Free and paid =
 
 The plugin is free and complete: all 19 blocks and the shortcode are in it, with no code that is switched off or unlocked by payment. The widgets are drawn and their data served by the SportStatsAPI service (https://sportstatsapi.com), and the service decides what a key may show:
 
-* No key: nothing on your site; the editor shows a "Connect" notice instead of the preview. Every widget needs a key, the free ones too: the free key identifies your site and counts its free views (25,000 a month), so the service needs it.
-* Free key (Connect, no payment): the six free widgets above, for the free competitions, 25,000 views a month. From 25,000 to 30,000 views the widgets keep working and you are told the free limit is reached; from 30,000 views until the month ends they show no data unless you move to a paid plan: the widget itself shows visitors a notice, and wp-admin shows you a notice with the upgrade link. To use the free key you tick "Yes, free widgets may show a small 'Data by SportStatsAPI' link" (at Connect or in the settings); without that yes free widgets are not shown. As part of the free plan's terms (https://sportstatsapi.com/legal/terms/) the SportStatsAPI script draws a small "Data by SportStatsAPI" credit link inside each widget; the plugin itself adds no links or credits to your site.
-* Paid key (a SportStatsAPI plan, see https://sportstatsapi.com/pricing/): all 19 widgets, about 3,000 competitions, your accent colour, no credit link.
+* No key: nothing on your site; the editor shows a "Connect" notice instead of the preview. Every widget needs a key, the free ones too: the free key identifies your site and counts its free views, so the service needs it.
+* Free key (Connect, no payment): the six free widgets above, for the free competitions, with a number of views a month (Settings → SportStatsAPI shows it, and what is left). When they are used the widgets keep working for a while and you are told; after that they show no new data until the next month starts, unless you move to a larger plan: the widget itself shows visitors a notice, and wp-admin shows you one. To use the free key you tick "Yes, free widgets may show a small 'Data by SportStatsAPI' link" (at Connect or in the settings); without that yes free widgets are not shown. As part of the free plan's terms (https://sportstatsapi.com/legal/terms/) the SportStatsAPI script draws a small "Data by SportStatsAPI" credit link inside each widget; the plugin itself adds no links or credits to your site.
+* Basic plan: the six widgets above for every competition of your sport, up to 15 minutes late outside the free competitions, with the credit link.
+* Larger plans (https://sportstatsapi.com/pricing/): every widget in the sports of the plan, real-time, your accent colour, no credit link.
 
 With a free key the 13 paid blocks are marked "(paid plan)" in the inserter, show a notice in the editor, and the service answers "Widget not available" for them. You can use the plugin forever with the free key.
 
@@ -58,12 +59,13 @@ This plugin shows data from SportStatsAPI (https://sportstatsapi.com), a sports 
 * In the block editor, the preview of a block is the real widget: the editor loads the same script and data from api.sportstatsapi.com as visitors do (below), with your widget key if one is saved.
 * Visitors' browsers load the widget script from https://api.sportstatsapi.com/api/widget/v1/embed.js on pages with a widget, and the script loads each widget's data, team logos and fonts from api.sportstatsapi.com, img.sportstatsapi.com and sportstatsapi.com (team and competition logos under https://sportstatsapi.com/assets/logos/). Sent: the visitor's IP address and browser details (as with any web request), the page's address (Origin), the widget's settings (widget, competition, team, language) and your widget key.
 * In the block editor, when you type in the competition search, your server asks api.sportstatsapi.com for matching competitions (https://api.sportstatsapi.com/api/widget/v1/competitions; until that is available, the list at https://sportstatsapi.com/widgets/competitions.json), and for the teams of the chosen competition. Sent: the text typed, the competition chosen. Kept in a cache for 10 minutes (searches) and 12 hours (lists, teams).
-* When you save a widget key, and once a day after that, your server asks api.sportstatsapi.com whether the key works. Sent: the key and your site's address. If the key is refused, widgets are hidden and admins see a notice; if a free key has used up its views for the month, admins see a notice too.
+* When you save a widget key, and once a day after that, your server asks api.sportstatsapi.com whether the key works. Sent: the key and your site's address. If the key is refused, widgets are hidden and admins see a notice; if the views of the month are used up, admins see a notice too.
+* On a site connected with version 0.2.0 or later, your server asks api.sportstatsapi.com for your plan, your views of the month and what your key opens: once a day and when you open Settings → SportStatsAPI (at most every 5 minutes). Sent: a private token that Connect gave your site. It is kept in your database, only reads this, and is never put in a page.
 * Your widget key is visible in your page source, like any embed code; it only works for widgets and for your website's address.
-* Only with a paid key, and only if you turn on "Search engines" in Settings → SportStatsAPI: your server loads each widget's data from api.sportstatsapi.com (sent: the widget's settings, the paid key and your site's address) and keeps it 10 minutes, to print it as plain HTML for visitors without JavaScript. With a free key nothing is loaded by your server.
-* On Settings → SportStatsAPI, your server checks at most once an hour whether account.sportstatsapi.com offers Connect (nothing is sent but the request). When you click "Connect with SportStatsAPI", your browser goes to account.sportstatsapi.com with your site's address and the settings page address; there you sign in or create a free account with your email address, and your browser comes back with your widget key.
+* Only with a paid plan, and only if you turn on "Search engines" in Settings → SportStatsAPI: your server loads each widget's data from api.sportstatsapi.com (sent: the widget's settings, your widget key and your site's address) and keeps it 10 minutes, to print it as plain HTML for visitors without JavaScript. It is printed only where your plan shows no credit link, so not on Basic. Without a paid plan your server loads nothing.
+* On Settings → SportStatsAPI, your server checks at most once an hour whether account.sportstatsapi.com offers Connect (nothing is sent but the request). When you click "Connect with SportStatsAPI", your browser goes to account.sportstatsapi.com with your site's address and the settings page address; there you sign in or create a free account with your email address, and your browser comes back with your widget key and a one-time code, which your server changes at api.sportstatsapi.com for the private token above.
 
-The plugin itself sets no cookies, does no tracking and adds no links or credits to your pages. With a free key, the SportStatsAPI script draws a credit link inside each widget, as the free plan's terms require (https://sportstatsapi.com/legal/terms/); a paid key removes it.
+The plugin itself sets no cookies, does no tracking and adds no links or credits to your pages. With a free key, the SportStatsAPI script draws a credit link inside each widget, as the free plan's terms require (https://sportstatsapi.com/legal/terms/); the Basic plan keeps it, larger plans remove it.
 
 SportStatsAPI terms: https://sportstatsapi.com/legal/terms/
 Privacy policy: https://sportstatsapi.com/legal/privacy/
@@ -79,11 +81,11 @@ Cookies: https://sportstatsapi.com/legal/cookies/
 
 = Do I need an account? =
 
-A free one: Connect creates it with your email address and brings the free key back (25,000 views a month; you agree that free widgets show a small "Data by SportStatsAPI" link). Without a key, widgets are not shown. A paid key opens every competition and widget.
+A free one: Connect creates it with your email address and brings the free key back (you agree that free widgets show a small "Data by SportStatsAPI" link). Without a key, widgets are not shown. A plan opens more competitions and widgets.
 
 = What is free and what needs a paid plan? =
 
-Free, with the free key from Connect: league table, live scores, fixtures, results ticker, next match and team calendar, for the free competitions (25,000 views a month, up to 30,000 before they stop until the next month). Every other widget, every other competition, the accent colour and removing the credit link need a paid SportStatsAPI plan (https://sportstatsapi.com/pricing/). The plugin is the same in both cases: the service decides what a key shows.
+Free, with the free key from Connect: league table, live scores, fixtures, results ticker, next match and team calendar, for the free competitions, with a number of views a month. The Basic plan opens these widgets for every competition of its sport. Every other widget, the accent colour and removing the credit link need a larger SportStatsAPI plan (https://sportstatsapi.com/pricing/). The plugin is the same in both cases: the service decides what a key shows.
 
 = Does the plugin send data anywhere? =
 
@@ -115,6 +117,14 @@ The widget script loads once, asynchronously, only on pages with a widget, and w
 6. All 19 widgets in the SportStatsAPI group of the block inserter.
 
 == Changelog ==
+
+= 0.2.0 =
+* Settings → SportStatsAPI shows your plan, your widget views of the month and what your key opens in each sport. Connect the site again once to see it.
+* A notice in wp-admin when 80% or all of the month's views are used.
+* A key that you replace on your account page is taken over by the connected site.
+* The "Search engines" option also works on a connected site whose plan shows no credit link, not only with a pasted paid key.
+* A notice in wp-admin when your plan has ended.
+* The "Search engines" option never holds a page up for long: at most about 3 seconds a page view, and when the service does not answer, no request for 2 minutes.
 
 = 0.1.1 =
 * The block editor marks a competition as paid only when your key does not open the widget there, whatever kind of key the site uses.
