@@ -10,6 +10,16 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Removes the private token and what was read with it.
+ */
+function sportstatsapi_forget_account() {
+	delete_option( 'sportstatsapi_token' );
+	delete_option( 'sportstatsapi_status' );
+	delete_option( 'sportstatsapi_plan_ended' );
+	delete_transient( 'sportstatsapi_status_failed' );
+}
+
+/**
  * Connect, last step: the one-time code and the secret behind its challenge
  * for the private token. Without one the site works as before, only without
  * the overview.
@@ -18,9 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * @param string $verifier The secret made when Connect started.
  */
 function sportstatsapi_redeem_code( $code, $verifier ) {
-	delete_option( 'sportstatsapi_token' );
-	delete_option( 'sportstatsapi_status' );
-	delete_option( 'sportstatsapi_plan_ended' );
+	sportstatsapi_forget_account();
 	if ( '' === $code || '' === $verifier ) {
 		return;
 	}
@@ -36,42 +44,43 @@ function sportstatsapi_redeem_code( $code, $verifier ) {
 	);
 	$body = is_wp_error( $res ) || 200 !== wp_remote_retrieve_response_code( $res ) ? null : json_decode( wp_remote_retrieve_body( $res ), true );
 	if ( isset( $body['data']['token'] ) && is_string( $body['data']['token'] ) && preg_match( '/^ssw_site_[A-Za-z0-9_-]{20,60}$/', $body['data']['token'] ) ) {
-		update_option( 'sportstatsapi_token', $body['data']['token'], false );
+		// In an array: wp-admin/options.php shows plain texts, not arrays.
+		update_option( 'sportstatsapi_token', array( 'token' => $body['data']['token'] ), false );
 	}
 }
 
 /**
  * The account's status as last read; read again when older than $max_age.
- * An answer that did not come keeps the last one.
+ * An answer that did not come keeps the last one; a page asks again after 5 minutes.
  *
  * @param int $max_age Seconds; -1: only what is stored.
  * @return array|null Null: not connected with a token, or never read.
  */
 function sportstatsapi_status( $max_age = -1 ) {
-	$token = (string) get_option( 'sportstatsapi_token', '' );
-	if ( '' === $token ) {
+	$token = get_option( 'sportstatsapi_token' );
+	if ( empty( $token['token'] ) ) {
 		return null;
 	}
 	$saved = get_option( 'sportstatsapi_status' );
 	$saved = is_array( $saved ) && isset( $saved['at'], $saved['data'] ) && is_array( $saved['data'] ) ? $saved : null;
-	if ( $max_age < 0 || ( $saved && time() - $saved['at'] < $max_age ) ) {
+	if ( $max_age < 0 || ( $saved && time() - $saved['at'] < $max_age ) || ( $max_age > 0 && get_transient( 'sportstatsapi_status_failed' ) ) ) {
 		return $saved ? $saved['data'] : null;
 	}
 	$res  = wp_remote_get(
 		SPORTSTATSAPI_API . '/api/widget/v1/site',
 		array(
 			'timeout' => 8,
-			'headers' => array( 'Authorization' => 'Bearer ' . $token ),
+			'headers' => array( 'Authorization' => 'Bearer ' . $token['token'] ),
 		)
 	);
 	$code = is_wp_error( $res ) ? 0 : wp_remote_retrieve_response_code( $res );
 	if ( 401 === $code ) { // Disconnected on the account page, or connected again elsewhere.
-		delete_option( 'sportstatsapi_token' );
-		delete_option( 'sportstatsapi_status' );
+		sportstatsapi_forget_account();
 		return null;
 	}
 	$body = 200 === $code ? json_decode( wp_remote_retrieve_body( $res ), true ) : null;
 	if ( ! isset( $body['data']['views'], $body['data']['sports'] ) || ! is_array( $body['data']['views'] ) || ! is_array( $body['data']['sports'] ) ) {
+		set_transient( 'sportstatsapi_status_failed', 1, 5 * MINUTE_IN_SECONDS );
 		return $saved ? $saved['data'] : null;
 	}
 	if ( ! empty( $body['data']['plans'] ) ) {
@@ -175,7 +184,15 @@ function sportstatsapi_overview() {
 		echo '<p class="description">' . esc_html( $text ) . '</p>';
 		return;
 	}
-	$views   = $status['views'];
+	$views   = wp_parse_args(
+		$status['views'],
+		array(
+			'used'     => 0,
+			'limited'  => true,
+			'included' => 0,
+			'resets'   => '',
+		)
+	);
 	$plans   = array();
 	$upgrade = isset( $status['upgrade_url'] ) ? $status['upgrade_url'] : SPORTSTATSAPI_SITE . '/pricing/';
 	foreach ( isset( $status['plans'] ) && is_array( $status['plans'] ) ? $status['plans'] : array() as $plan ) {
@@ -189,7 +206,7 @@ function sportstatsapi_overview() {
 		}
 		$plans[] = $text;
 	}
-	$used = number_format_i18n( isset( $views['used'] ) ? (int) $views['used'] : 0 );
+	$used = number_format_i18n( (int) $views['used'] );
 	?>
 	<table class="form-table" role="presentation">
 		<tr>
@@ -200,7 +217,7 @@ function sportstatsapi_overview() {
 		<tr>
 			<th scope="row"><?php esc_html_e( 'Widget views this month', 'sportstatsapi-live-scores' ); ?></th>
 			<td>
-				<?php if ( ! empty( $views['limited'] ) ) : ?>
+				<?php if ( $views['limited'] && $views['included'] ) : ?>
 					<strong><?php echo esc_html( $used ); ?></strong>
 					<?php
 					/* translators: %s: number of views */
@@ -210,7 +227,7 @@ function sportstatsapi_overview() {
 					<p class="description">
 						<?php
 						/* translators: 1: number of views, 2: date */
-						echo esc_html( sprintf( __( '%1$s left. The count starts again on %2$s.', 'sportstatsapi-live-scores' ), number_format_i18n( (int) $views['remaining'] ), sportstatsapi_date( $views['resets'] ) ) );
+						echo esc_html( '' === $views['resets'] ? '' : sprintf( __( '%1$s left. The count starts again on %2$s.', 'sportstatsapi-live-scores' ), number_format_i18n( max( 0, (int) $views['included'] - (int) $views['used'] ) ), sportstatsapi_date( $views['resets'] ) ) );
 						?>
 						<?php if ( ! empty( $views['contact'] ) ) : ?>
 							<a href="mailto:support@sportstatsapi.com"><?php esc_html_e( 'Need more? Contact us', 'sportstatsapi-live-scores' ); ?></a>
@@ -219,7 +236,7 @@ function sportstatsapi_overview() {
 						<?php endif; ?>
 					</p>
 				<?php else : ?>
-					<strong><?php echo esc_html( $used ); ?></strong> <?php esc_html_e( '(no limit)', 'sportstatsapi-live-scores' ); ?>
+					<strong><?php echo esc_html( $used ); ?></strong> <?php echo esc_html( $views['limited'] ? '' : __( '(no limit)', 'sportstatsapi-live-scores' ) ); ?>
 				<?php endif; ?>
 				<p class="description"><?php esc_html_e( 'All websites of your account together. Pages from a cache count too: the widget loads in the visitor’s browser.', 'sportstatsapi-live-scores' ); ?></p>
 			</td>

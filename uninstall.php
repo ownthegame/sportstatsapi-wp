@@ -18,9 +18,11 @@ function sportstatsapi_uninstall_site() {
 	delete_option( 'sportstatsapi_token' );
 	delete_option( 'sportstatsapi_status' );
 	delete_option( 'sportstatsapi_plan_ended' );
+	delete_option( 'sportstatsapi_api_pause' );
 	wp_clear_scheduled_hook( 'sportstatsapi_check_key' );
 	// Transients with fixed names (also removed from a persistent object cache).
 	delete_transient( 'sportstatsapi_competitions' );
+	delete_transient( 'sportstatsapi_status_failed' );
 	delete_transient( 'sportstatsapi_connect_' . md5( 'https://account.sportstatsapi.com/connect/wordpress' ) );
 	// The others have hashed names (searches, teams, fallback, Connect state) and
 	// expire on their own within 12 hours; those stored in the database go now.

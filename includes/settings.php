@@ -270,6 +270,9 @@ function sportstatsapi_key_notice() {
 	$settings  = 'settings_page_sportstatsapi' === $screen->id;
 	$dismissed = array_filter( (array) get_user_meta( get_current_user_id(), 'sportstatsapi_dismissed', true ) );
 	$shown     = false;
+	if ( $settings ) {
+		sportstatsapi_status( 5 * MINUTE_IN_SECONDS ); // The page below shows it: the notices must say the same.
+	}
 	foreach ( sportstatsapi_key_notices() as $kind => $notice ) {
 		if ( ! $settings && isset( $dismissed[ $kind ] ) && $dismissed[ $kind ] === $notice[0] ) {
 			continue;

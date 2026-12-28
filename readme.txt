@@ -124,6 +124,7 @@ The widget script loads once, asynchronously, only on pages with a widget, and w
 * A key that you replace on your account page is taken over by the connected site.
 * The "Search engines" option also works on a connected site whose plan shows no credit link, not only with a pasted paid key.
 * A notice in wp-admin when your plan has ended.
+* The "Search engines" option never holds a page up for long: at most about 3 seconds a page view, and when the service does not answer, no request for 2 minutes.
 
 = 0.1.1 =
 * The block editor marks a competition as paid only when your key does not open the widget there, whatever kind of key the site uses.
