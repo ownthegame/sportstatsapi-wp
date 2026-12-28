@@ -3,7 +3,7 @@
  * Plugin Name:       SportStatsAPI Live Scores & League Tables
  * Plugin URI:        https://sportstatsapi.com/widgets/
  * Description:       Live scores, league tables, fixtures, a results ticker, next match and team calendar widgets from SportStatsAPI, as blocks and shortcodes.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Modulout LLC (SportStatsAPI)
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SPORTSTATSAPI_VERSION', '0.1.0' );
+define( 'SPORTSTATSAPI_VERSION', '0.1.1' );
 define( 'SPORTSTATSAPI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SPORTSTATSAPI_URL', plugin_dir_url( __FILE__ ) );
 define( 'SPORTSTATSAPI_API', 'https://api.sportstatsapi.com' );

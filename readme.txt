@@ -4,7 +4,7 @@ Tags: live scores, football, soccer, league table, fixtures
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,9 @@ The widget script loads once, asynchronously, only on pages with a widget, and w
 6. All 19 widgets in the SportStatsAPI group of the block inserter.
 
 == Changelog ==
+
+= 0.1.1 =
+* The block editor marks a competition as paid only when your key does not open the widget there, whatever kind of key the site uses.
 
 = 0.1.0 =
 * First version: all 19 widgets as blocks and shortcodes, Connect, settings, optional server fallback (paid keys).

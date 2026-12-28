@@ -33,18 +33,19 @@ No GitHub Actions workflow is used or required. `.wordpress-org/` holds the
 wordpress.org assets (banners, icons, screenshots); they go to SVN `/assets`,
 never into the zip.
 
-First submission (wordpress.org account `modulout`): upload the zip at
-https://wordpress.org/plugins/developers/add/ (expected slug
-`sportstatsapi-live-scores`, from the plugin name). After approval, with the SVN
-credentials of that account:
+Published by SVN with the wordpress.org account `Modulout`; public right after
+the commit, no review. An update (example 0.1.1), from an empty folder:
 
 ```
 svn co https://plugins.svn.wordpress.org/sportstatsapi-live-scores svn
-rsync -a --delete build/sportstatsapi-live-scores/ svn/trunk/
-rsync -a --delete .wordpress-org/ svn/assets/ --exclude README.txt
-cd svn && svn add --force trunk assets && svn cp trunk tags/0.1.0
-svn propset svn:mime-type image/png assets/*.png && svn propset svn:mime-type image/svg+xml assets/*.svg
-svn ci -m "0.1.0" --username modulout
+rsync -rc --delete build/sportstatsapi-live-scores/ svn/trunk/
+cd svn && svn status      # new files (?): svn add, missing ones (!): svn rm
+svn cp trunk tags/0.1.1
+svn ci -m "Release 0.1.1" --username Modulout --no-auth-cache
 ```
+
+The readme is sometimes edited on wordpress.org: compare `svn/trunk/readme.txt`
+with ours before the rsync. Banners, icons and screenshots: `.wordpress-org/` to
+`svn/assets/`, with `svn:mime-type` set (image/png, image/svg+xml).
 
 License: GPL-2.0-or-later.

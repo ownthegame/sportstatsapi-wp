@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SportStatsAPI Live Scores & League Tables 0.1.0\n"
+"Project-Id-Version: SportStatsAPI Live Scores & League Tables 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sportstatsapi-live-scores\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -491,12 +491,8 @@ msgstr ""
 msgid "Visitors do not see this widget yet: agree to the “Data by SportStatsAPI” link in Settings → SportStatsAPI."
 msgstr ""
 
-#: assets/editor.js:173
-msgid "This widget needs a paid SportStatsAPI plan: with a free key it shows “Widget not available”."
-msgstr ""
-
-#: assets/editor.js:173
-msgid "This competition needs a paid plan key (Settings → SportStatsAPI)."
+#: assets/editor.js:180
+msgid "Your SportStatsAPI plan does not include this widget for this competition: visitors see “Widget not available”."
 msgstr ""
 
 #: assets/editor.js:176
