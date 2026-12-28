@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 function sportstatsapi_redeem_code( $code, $verifier ) {
 	delete_option( 'sportstatsapi_token' );
 	delete_option( 'sportstatsapi_status' );
+	delete_option( 'sportstatsapi_plan_ended' );
 	if ( '' === $code || '' === $verifier ) {
 		return;
 	}
@@ -72,6 +73,11 @@ function sportstatsapi_status( $max_age = -1 ) {
 	$body = 200 === $code ? json_decode( wp_remote_retrieve_body( $res ), true ) : null;
 	if ( ! isset( $body['data']['views'], $body['data']['sports'] ) || ! is_array( $body['data']['views'] ) || ! is_array( $body['data']['sports'] ) ) {
 		return $saved ? $saved['data'] : null;
+	}
+	if ( ! empty( $body['data']['plans'] ) ) {
+		delete_option( 'sportstatsapi_plan_ended' );
+	} elseif ( ! empty( $saved['data']['plans'] ) ) { // There was one at the last answer: say it (sportstatsapi_key_notices).
+		update_option( 'sportstatsapi_plan_ended', time(), false );
 	}
 	update_option(
 		'sportstatsapi_status',

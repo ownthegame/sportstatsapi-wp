@@ -62,7 +62,7 @@ This plugin shows data from SportStatsAPI (https://sportstatsapi.com), a sports 
 * When you save a widget key, and once a day after that, your server asks api.sportstatsapi.com whether the key works. Sent: the key and your site's address. If the key is refused, widgets are hidden and admins see a notice; if the views of the month are used up, admins see a notice too.
 * On a site connected with version 0.2.0 or later, your server asks api.sportstatsapi.com for your plan, your views of the month and what your key opens: once a day and when you open Settings → SportStatsAPI (at most every 5 minutes). Sent: a private token that Connect gave your site. It is kept in your database, only reads this, and is never put in a page.
 * Your widget key is visible in your page source, like any embed code; it only works for widgets and for your website's address.
-* Only with a paid key, and only if you turn on "Search engines" in Settings → SportStatsAPI: your server loads each widget's data from api.sportstatsapi.com (sent: the widget's settings, the paid key and your site's address) and keeps it 10 minutes, to print it as plain HTML for visitors without JavaScript. With a free key nothing is loaded by your server.
+* Only with a paid plan, and only if you turn on "Search engines" in Settings → SportStatsAPI: your server loads each widget's data from api.sportstatsapi.com (sent: the widget's settings, your widget key and your site's address) and keeps it 10 minutes, to print it as plain HTML for visitors without JavaScript. It is printed only where your plan shows no credit link, so not on Basic. Without a paid plan your server loads nothing.
 * On Settings → SportStatsAPI, your server checks at most once an hour whether account.sportstatsapi.com offers Connect (nothing is sent but the request). When you click "Connect with SportStatsAPI", your browser goes to account.sportstatsapi.com with your site's address and the settings page address; there you sign in or create a free account with your email address, and your browser comes back with your widget key and a one-time code, which your server changes at api.sportstatsapi.com for the private token above.
 
 The plugin itself sets no cookies, does no tracking and adds no links or credits to your pages. With a free key, the SportStatsAPI script draws a credit link inside each widget, as the free plan's terms require (https://sportstatsapi.com/legal/terms/); the Basic plan keeps it, larger plans remove it.
@@ -122,6 +122,8 @@ The widget script loads once, asynchronously, only on pages with a widget, and w
 * Settings → SportStatsAPI shows your plan, your widget views of the month and what your key opens in each sport. Connect the site again once to see it.
 * A notice in wp-admin when 80% or all of the month's views are used.
 * A key that you replace on your account page is taken over by the connected site.
+* The "Search engines" option also works on a connected site whose plan shows no credit link, not only with a pasted paid key.
+* A notice in wp-admin when your plan has ended.
 
 = 0.1.1 =
 * The block editor marks a competition as paid only when your key does not open the widget there, whatever kind of key the site uses.

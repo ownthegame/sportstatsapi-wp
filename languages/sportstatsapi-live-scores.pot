@@ -3,20 +3,20 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: SportStatsAPI Live Scores & League Tables 0.2.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sportstatsapi-live-scores\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ssa-wp-widget\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T13:00:11+00:00\n"
+"POT-Creation-Date: 2026-12-28T16:17:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sportstatsapi-live-scores\n"
 
 #. Plugin Name of the plugin
 #: sportstatsapi-live-scores.php
-#: includes/settings.php:338
+#: includes/settings.php:342
 msgid "SportStatsAPI Live Scores & League Tables"
 msgstr ""
 
@@ -41,135 +41,135 @@ msgid "https://sportstatsapi.com/"
 msgstr ""
 
 #. translators: %s: date
-#: includes/account.php:138
+#: includes/account.php:144
 #, php-format
 msgid "SportStatsAPI: this month’s widget views are used. Widgets show no new data until %s."
 msgstr ""
 
 #. translators: 1: number of views, 2: date
-#: includes/account.php:142
+#: includes/account.php:148
 #, php-format
 msgid "SportStatsAPI: the included widget views of this month are used. Widgets keep working up to %1$s views, then they show no new data until %2$s."
 msgstr ""
 
 #. translators: 1: number of views, 2: number of views
-#: includes/account.php:145
+#: includes/account.php:151
 #, php-format
 msgid "SportStatsAPI: more than 80%% of this month’s %1$s widget views are used. Widgets keep working up to %2$s views."
 msgstr ""
 
-#: includes/account.php:164
+#: includes/account.php:170
 msgid "Your plan and views"
 msgstr ""
 
-#: includes/account.php:167
+#: includes/account.php:173
 msgid "Connect this site to see your plan and your widget views here."
 msgstr ""
 
-#: includes/account.php:168
+#: includes/account.php:174
 msgid "Connect again to see your plan and your widget views here. Your widgets work without it."
 msgstr ""
 
 #. translators: %s: date
-#: includes/account.php:182
+#: includes/account.php:188
 #, php-format
 msgid "paid until %s"
 msgstr ""
 
-#: includes/account.php:190
+#: includes/account.php:196
 msgid "Plan"
 msgstr ""
 
-#: includes/account.php:191
+#: includes/account.php:197
 msgid "Free widgets"
 msgstr ""
 
-#: includes/account.php:192
+#: includes/account.php:198
 msgid "Your account"
 msgstr ""
 
-#: includes/account.php:195
+#: includes/account.php:201
 msgid "Widget views this month"
 msgstr ""
 
 #. translators: %s: number of views
-#: includes/account.php:201
+#: includes/account.php:207
 #, php-format
 msgid "of %s"
 msgstr ""
 
 #. translators: 1: number of views, 2: date
-#: includes/account.php:207
+#: includes/account.php:213
 #, php-format
 msgid "%1$s left. The count starts again on %2$s."
 msgstr ""
 
-#: includes/account.php:210
+#: includes/account.php:216
 msgid "Need more? Contact us"
 msgstr ""
 
-#: includes/account.php:212
+#: includes/account.php:218
 msgid "Plans with more views"
 msgstr ""
 
-#: includes/account.php:216
+#: includes/account.php:222
 msgid "(no limit)"
 msgstr ""
 
-#: includes/account.php:218
+#: includes/account.php:224
 msgid "All websites of your account together. Pages from a cache count too: the widget loads in the visitor’s browser."
 msgstr ""
 
-#: includes/account.php:224
+#: includes/account.php:230
 msgid "Sport"
 msgstr ""
 
-#: includes/account.php:225
+#: includes/account.php:231
 msgid "Competitions"
 msgstr ""
 
-#: includes/account.php:226
+#: includes/account.php:232
 msgid "Widgets"
 msgstr ""
 
-#: includes/account.php:227
+#: includes/account.php:233
 msgid "Live data"
 msgstr ""
 
-#: includes/account.php:228
-#: includes/settings.php:397
+#: includes/account.php:234
+#: includes/settings.php:401
 msgid "Credit link"
 msgstr ""
 
-#: includes/account.php:229
+#: includes/account.php:235
 msgid "Upgrade"
 msgstr ""
 
 #. translators: 1: number, 2: number of all competitions
-#: includes/account.php:256
+#: includes/account.php:262
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
 #. translators: %d: minutes
-#: includes/account.php:262
+#: includes/account.php:268
 #, php-format
 msgid "up to %d minutes late; real-time in the free competitions"
 msgstr ""
 
-#: includes/account.php:264
+#: includes/account.php:270
 msgid "real-time"
 msgstr ""
 
-#: includes/account.php:266
+#: includes/account.php:272
 msgid "shown"
 msgstr ""
 
-#: includes/account.php:266
+#: includes/account.php:272
 msgid "not shown"
 msgstr ""
 
-#: includes/account.php:268
+#: includes/account.php:274
 msgid "Open more"
 msgstr ""
 
@@ -199,7 +199,7 @@ msgid "The SportStatsAPI account service does not offer Connect right now."
 msgstr ""
 
 #: includes/settings.php:103
-#: includes/settings.php:279
+#: includes/settings.php:283
 msgid "Settings"
 msgstr ""
 
@@ -235,119 +235,123 @@ msgstr ""
 msgid "SportStatsAPI: this month’s widget views are used. Widgets show no new data until the next month starts. More views: https://sportstatsapi.com/pricing/"
 msgstr ""
 
-#: includes/settings.php:250
+#: includes/settings.php:251
+msgid "SportStatsAPI: your plan has ended. Your site now shows the free widgets only; widgets and competitions of your plan show no data."
+msgstr ""
+
+#: includes/settings.php:254
 msgid "SportStatsAPI: your free key needs your yes to the small \"Data by SportStatsAPI\" link; free widgets are hidden until you tick it in Settings."
 msgstr ""
 
-#: includes/settings.php:324
+#: includes/settings.php:328
 msgid "The page’s language"
 msgstr ""
 
-#: includes/settings.php:332
+#: includes/settings.php:336
 msgid "Auto (the visitor’s setting)"
 msgstr ""
 
-#: includes/settings.php:333
+#: includes/settings.php:337
 #: assets/editor.js:204
 msgid "Light"
 msgstr ""
 
-#: includes/settings.php:334
+#: includes/settings.php:338
 #: assets/editor.js:204
 msgid "Dark"
 msgstr ""
 
-#: includes/settings.php:340
+#: includes/settings.php:344
 msgid "Connected: your widget key is saved."
 msgstr ""
 
-#: includes/settings.php:342
+#: includes/settings.php:346
 msgid "Connect was cancelled. Nothing changed."
 msgstr ""
 
-#: includes/settings.php:344
+#: includes/settings.php:348
 msgid "To connect, agree that free widgets show a small \"Data by SportStatsAPI\" link."
 msgstr ""
 
-#: includes/settings.php:346
+#: includes/settings.php:350
 msgid "Connect did not finish. Try again, or paste your key."
 msgstr ""
 
-#: includes/settings.php:350
+#: includes/settings.php:354
 msgid "Add widgets with the SportStatsAPI blocks in the editor, or with a shortcode:"
 msgstr ""
 
-#: includes/settings.php:354
+#: includes/settings.php:358
 msgid "Widgets show on your site once it is connected: Connect creates a free SportStatsAPI key (live scores, tables, fixtures, ticker, next match and calendar for the free competitions, with a small \"Data by SportStatsAPI\" link in each widget). A plan opens more: when your plan changes, this site follows by itself."
 msgstr ""
 
-#: includes/settings.php:364
+#: includes/settings.php:368
 msgid "Yes, free widgets may show a small \"Data by SportStatsAPI\" link (required for the free key)."
 msgstr ""
 
-#: includes/settings.php:368
+#: includes/settings.php:372
 msgid "Connect with SportStatsAPI"
 msgstr ""
 
-#: includes/settings.php:369
+#: includes/settings.php:373
 msgid "Opens your SportStatsAPI account and brings this site’s free widget key back here."
 msgstr ""
 
-#: includes/settings.php:373
+#: includes/settings.php:377
 msgid "Paste the widget key from your SportStatsAPI account below."
 msgstr ""
 
-#: includes/settings.php:382
+#: includes/settings.php:386
 msgid "Widget key"
 msgstr ""
 
 #. translators: %s: link to the SportStatsAPI account page
-#: includes/settings.php:389
+#: includes/settings.php:393
 #, php-format
 msgid "Required to show widgets. Connect fills it in, or copy it from your %s. The key is visible in your page source, like any embed code; it only works for widgets and for your website’s address."
 msgstr ""
 
-#: includes/settings.php:390
+#: includes/settings.php:394
 msgid "account page"
 msgstr ""
 
-#: includes/settings.php:401
+#: includes/settings.php:405
 msgid "Yes, free widgets may show a small \"Data by SportStatsAPI\" link"
 msgstr ""
 
-#: includes/settings.php:403
+#: includes/settings.php:407
 msgid "Required for a free key: without it free widgets are not shown. The Basic plan shows the link too; larger plans show none in their sports."
 msgstr ""
 
-#: includes/settings.php:407
+#: includes/settings.php:411
 #: assets/editor.js:204
 msgid "Theme"
 msgstr ""
 
-#: includes/settings.php:417
+#: includes/settings.php:421
 #: assets/editor.js:206
 msgid "Accent colour"
 msgstr ""
 
-#: includes/settings.php:420
+#: includes/settings.php:424
 msgid "Your brand colour as #RRGGBB. Applies where your plan shows no credit link."
 msgstr ""
 
-#: includes/settings.php:424
+#: includes/settings.php:428
 #: assets/editor.js:205
 msgid "Language"
 msgstr ""
 
-#: includes/settings.php:434
+#: includes/settings.php:438
 msgid "Search engines"
 msgstr ""
 
-#: includes/settings.php:438
+#: includes/settings.php:442
 msgid "Also print the data as plain HTML for visitors without JavaScript"
 msgstr ""
 
-#: includes/settings.php:440
-msgid "Paid key only. Your server loads each widget’s data from api.sportstatsapi.com and keeps it 10 minutes."
+#: includes/settings.php:444
+msgid "Part of the plans without the credit link. Your server loads each widget’s data from api.sportstatsapi.com and keeps it 10 minutes."
 msgstr ""
 
 #: includes/widgets.php:20
@@ -438,16 +442,16 @@ msgstr ""
 msgid "Free widgets show a small \"Data by SportStatsAPI\" link. Agree to it in the settings to show this widget."
 msgstr ""
 
-#: includes/widgets.php:502
+#: includes/widgets.php:511
 #: assets/editor.js:130
 msgid "Team"
 msgstr ""
 
-#: includes/widgets.php:502
+#: includes/widgets.php:511
 msgid "P"
 msgstr ""
 
-#: includes/widgets.php:502
+#: includes/widgets.php:511
 msgid "Pts"
 msgstr ""
 

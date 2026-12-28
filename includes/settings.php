@@ -246,6 +246,10 @@ function sportstatsapi_key_notices() {
 	if ( '' !== sportstatsapi_views_text( $views ) && gmdate( 'Y-m-d' ) < (string) ( isset( $views['resets'] ) ? $views['resets'] : '' ) ) { // Not last month's.
 		$out['views'] = array( md5( sportstatsapi_views_level( $views ) . '|' . $views['resets'] ), sportstatsapi_views_text( $views ) );
 	}
+	$ended = $status ? (int) get_option( 'sportstatsapi_plan_ended', 0 ) : 0;
+	if ( $ended > time() - MONTH_IN_SECONDS ) {
+		$out['plan'] = array( (string) $ended, __( 'SportStatsAPI: your plan has ended. Your site now shows the free widgets only; widgets and competitions of your plan show no data.', 'sportstatsapi-live-scores' ) );
+	}
 	if ( 0 === strpos( $key, 'ssw_free_' ) && ! sportstatsapi_settings()['credit'] ) {
 		$out['credit'] = array( md5( $key ), __( 'SportStatsAPI: your free key needs your yes to the small "Data by SportStatsAPI" link; free widgets are hidden until you tick it in Settings.', 'sportstatsapi-live-scores' ) );
 	}
@@ -437,7 +441,7 @@ function sportstatsapi_settings_page() {
 							<input type="checkbox" name="sportstatsapi_settings[fallback]" value="1" <?php checked( $s['fallback'] ); ?>>
 							<?php esc_html_e( 'Also print the data as plain HTML for visitors without JavaScript', 'sportstatsapi-live-scores' ); ?>
 						</label>
-						<p class="description"><?php esc_html_e( 'Paid key only. Your server loads each widget’s data from api.sportstatsapi.com and keeps it 10 minutes.', 'sportstatsapi-live-scores' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Part of the plans without the credit link. Your server loads each widget’s data from api.sportstatsapi.com and keeps it 10 minutes.', 'sportstatsapi-live-scores' ); ?></p>
 					</td>
 				</tr>
 			</table>

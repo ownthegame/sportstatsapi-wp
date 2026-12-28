@@ -439,10 +439,16 @@ function sportstatsapi_fallback( array $attrs ) {
 		'ticker'     => 'ticker',
 		'next-match' => 'nextmatch',
 	);
-	// Paid keys only: a free key's views are counted by the script in the visitor's
-	// browser, so a server fetch must not use it.
-	if ( ! isset( $kinds[ $attrs['widget'] ], $attrs['key'] ) || 0 !== strpos( $attrs['key'], 'wk_live_' ) ) {
+	if ( ! isset( $kinds[ $attrs['widget'] ], $attrs['key'] ) ) {
 		return '';
+	}
+	// Paid plans only: a pasted paid key, or a connected site whose account has a plan.
+	// A free account's server never asks.
+	if ( 0 !== strpos( $attrs['key'], 'wk_live_' ) ) {
+		$status = sportstatsapi_status();
+		if ( empty( $status['plans'] ) ) {
+			return '';
+		}
 	}
 	$query = array(
 		'w'    => $kinds[ $attrs['widget'] ],
@@ -463,6 +469,7 @@ function sportstatsapi_fallback( array $attrs ) {
 	$html  = get_transient( $cache );
 	if ( false === $html ) {
 		$html = '';
+		$keep = 2 * MINUTE_IN_SECONDS; // A failure: a down API is not asked on every page view.
 		$res  = wp_remote_get(
 			$url,
 			array(
@@ -473,11 +480,13 @@ function sportstatsapi_fallback( array $attrs ) {
 		if ( ! is_wp_error( $res ) && 200 === wp_remote_retrieve_response_code( $res ) ) {
 			$body = json_decode( wp_remote_retrieve_body( $res ), true );
 			if ( is_array( $body ) && ! empty( $body['data'] ) ) {
-				$html = sportstatsapi_fallback_html( $body['data'] );
+				// With our credit link (free, Basic, a plan that ended): not part of the plan.
+				$credit = ! isset( $body['data']['branding'] ) || $body['data']['branding'];
+				$html   = $credit ? '' : sportstatsapi_fallback_html( $body['data'] );
+				$keep   = $credit ? HOUR_IN_SECONDS : ( '' === $html ? $keep : 10 * MINUTE_IN_SECONDS );
 			}
 		}
-		// A failure is kept 2 minutes, so a down API is not asked on every page view.
-		set_transient( $cache, $html, '' === $html ? 2 * MINUTE_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+		set_transient( $cache, $html, $keep );
 	}
 	return '' === $html ? '' : '<noscript>' . $html . '</noscript>';
 }
