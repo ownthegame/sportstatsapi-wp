@@ -36,8 +36,9 @@
 	}
 
 	// open: whether the site's key opens the widget there; null without a working key.
+	function notInPlan( x ) { return x.open === false && ( ! x.reason || x.reason === 'PLAN_REQUIRED' ); }
 	function lockedLabel( x ) {
-		return compLabel( x ) + ( x.open === false || ( x.open == null && x.free === false ) ? ' · ' + __( 'paid', 'sportstatsapi-live-scores' ) : '' );
+		return compLabel( x ) + ( notInPlan( x ) || ( x.open == null && x.free === false ) ? ' · ' + __( 'paid', 'sportstatsapi-live-scores' ) : '' );
 	}
 
 	// The data-* attributes, as the PHP render builds them (includes/widgets.php).
@@ -62,6 +63,7 @@
 			var doc = box.ownerDocument, win = doc.defaultView;
 			var host = doc.createElement( 'div' );
 			host.className = 'sportstats-widget';
+			host.setAttribute( 'data-preview', '1' ); // the editor's previews are not views of the site
 			Object.keys( props.attrs ).forEach( function ( k ) { host.setAttribute( 'data-' + k, props.attrs[ k ] ); } );
 			box.innerHTML = '';
 			box.appendChild( host );
@@ -176,7 +178,11 @@
 				: /^ssw_free_/.test( cfg.key ) && ! cfg.credit ? el( c.Notice, { status: 'warning', isDismissible: false },
 					__( 'Visitors do not see this widget yet: agree to the “Data by SportStatsAPI” link in Settings → SportStatsAPI.', 'sportstatsapi-live-scores' ) + ' ',
 					el( 'a', { href: cfg.settings, target: '_blank', rel: 'noopener' }, __( 'Settings → SportStatsAPI', 'sportstatsapi-live-scores' ) ) ) : null;
-			if ( comp && comp.open === false ) { // a competition saved earlier: the preview itself says when it is not available
+			if ( comp && ( comp.reason === 'VIEW_LIMIT' || comp.reason === 'ALLOWANCE_USED' ) ) {
+				notices.push( __( 'Your SportStatsAPI widget views of this month are used: visitors see no new data until the next month starts.', 'sportstatsapi-live-scores' ) );
+			} else if ( comp && comp.reason === 'CREDIT_REQUIRED' ) {
+				notices.push( __( 'Your SportStatsAPI key is blocked because the “Data by SportStatsAPI” link was hidden on a website: see your account page.', 'sportstatsapi-live-scores' ) );
+			} else if ( comp && notInPlan( comp ) ) { // a competition saved earlier: the preview itself says when it is not available
 				notices.push( __( 'Your SportStatsAPI plan does not include this widget for this competition: visitors see “Widget not available”.', 'sportstatsapi-live-scores' ) );
 			}
 			if ( w.team === 'required' && ! a.team ) {

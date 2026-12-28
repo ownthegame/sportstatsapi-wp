@@ -132,6 +132,7 @@ function sportstatsapi_rest_competitions( WP_REST_Request $request ) {
 					'sport'   => isset( $c['sport'] ) ? (string) $c['sport'] : '',
 					'free'    => isset( $c['free'] ) ? (bool) $c['free'] : null,
 					'open'    => isset( $c['open'] ) ? (bool) $c['open'] : null,
+					'reason'  => isset( $c['reason'] ) && is_string( $c['reason'] ) ? sanitize_text_field( $c['reason'] ) : '', // The API's code when not open.
 				);
 			}
 		}
