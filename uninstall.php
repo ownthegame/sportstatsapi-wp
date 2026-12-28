@@ -15,6 +15,8 @@ function sportstatsapi_uninstall_site() {
 	global $wpdb;
 	delete_option( 'sportstatsapi_settings' );
 	delete_option( 'sportstatsapi_key_state' );
+	delete_option( 'sportstatsapi_token' );
+	delete_option( 'sportstatsapi_status' );
 	wp_clear_scheduled_hook( 'sportstatsapi_check_key' );
 	// Transients with fixed names (also removed from a persistent object cache).
 	delete_transient( 'sportstatsapi_competitions' );

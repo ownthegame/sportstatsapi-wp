@@ -77,8 +77,8 @@ function sportstatsapi_settings() {
 function sportstatsapi_key() {
 	$key   = sportstatsapi_clean( 'key', sportstatsapi_settings()['key'] );
 	$error = '' === $key ? '' : sportstatsapi_key_error( $key );
-	// VIEW_LIMIT keeps the key: the widget itself tells visitors the free views are used up.
-	return ( '' !== $error && 'VIEW_LIMIT' !== $error ) ? '' : $key;
+	// The others keep the key: the widget itself tells visitors, and comes back at once when it is solved.
+	return in_array( $error, array( 'UNKNOWN_KEY', 'WRONG_WEBSITE' ), true ) ? '' : $key;
 }
 
 /**
@@ -140,7 +140,7 @@ function sportstatsapi_check_key() {
 	$error = isset( $body['error']['code'] ) ? (string) $body['error']['code'] : '';
 	if ( 200 === $code ) {
 		$error = '';
-	} elseif ( ! in_array( $error, array( 'UNKNOWN_KEY', 'WRONG_WEBSITE', 'VIEW_LIMIT' ), true ) ) {
+	} elseif ( ! in_array( $error, array( 'UNKNOWN_KEY', 'WRONG_WEBSITE', 'DOMAIN_NOT_ALLOWED', 'DOMAIN_REQUIRED', 'VIEW_LIMIT', 'ALLOWANCE_USED', 'CREDIT_REQUIRED' ), true ) ) {
 		return;
 	}
 	update_option(

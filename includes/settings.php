@@ -153,19 +153,23 @@ function sportstatsapi_connect_start() {
 	}
 	// The yes is saved with the key when Connect comes back (step 2).
 	$state = wp_generate_password( 32, false ); // [A-Za-z0-9].
+	// Its hash goes along; the secret itself only with the one-time code that comes back (account.php).
+	$verifier = wp_generate_password( 48, false );
 	set_transient(
 		'sportstatsapi_state_' . get_current_user_id(),
 		array(
-			'state'  => $state,
-			'credit' => true,
+			'state'    => $state,
+			'verifier' => $verifier,
+			'credit'   => true,
 		),
 		15 * MINUTE_IN_SECONDS
 	);
 	$target = add_query_arg(
 		array(
-			'site'   => rawurlencode( home_url( '/' ) ),
-			'return' => rawurlencode( sportstatsapi_connect_return() ),
-			'state'  => $state,
+			'site'      => rawurlencode( home_url( '/' ) ),
+			'return'    => rawurlencode( sportstatsapi_connect_return() ),
+			'state'     => $state,
+			'challenge' => hash( 'sha256', $verifier ),
 		),
 		sportstatsapi_connect_url()
 	);
@@ -188,6 +192,7 @@ function sportstatsapi_connect_finish() {
 	$state = sanitize_text_field( wp_unslash( $_GET['state'] ) );
 	$key   = isset( $_GET['key'] ) ? sportstatsapi_clean( 'key', sanitize_text_field( wp_unslash( $_GET['key'] ) ) ) : '';
 	$error = isset( $_GET['error'] ) ? sanitize_key( $_GET['error'] ) : '';
+	$code  = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
 	// phpcs:enable
 	$name     = 'sportstatsapi_state_' . get_current_user_id();
 	$expected = get_transient( $name );
@@ -201,6 +206,7 @@ function sportstatsapi_connect_finish() {
 			$settings['key']    = $key;
 			$settings['credit'] = ! empty( $expected['credit'] );
 			update_option( 'sportstatsapi_settings', $settings );
+			sportstatsapi_redeem_code( $code, isset( $expected['verifier'] ) ? (string) $expected['verifier'] : '' );
 			$result = 'connected';
 		}
 	}
@@ -222,16 +228,23 @@ function sportstatsapi_key_notices() {
 	}
 	$error = sportstatsapi_key_error( $key );
 	$out   = array();
-	if ( 'WRONG_WEBSITE' === $error ) {
-		$text = __( 'SportStatsAPI: your key isn’t set up for this website, so widgets are hidden on your site. Add this site on your account page, or connect again.', 'sportstatsapi-live-scores' );
+	if ( in_array( $error, array( 'WRONG_WEBSITE', 'DOMAIN_NOT_ALLOWED', 'DOMAIN_REQUIRED' ), true ) ) {
+		$text = __( 'SportStatsAPI: your key isn’t set up for this website, so widgets show nothing on your site. Add this site on your account page, or connect again.', 'sportstatsapi-live-scores' );
 	} elseif ( 'UNKNOWN_KEY' === $error ) {
 		$text = __( 'SportStatsAPI: your key isn’t recognised, so widgets are hidden on your site. Connect again or paste a working key.', 'sportstatsapi-live-scores' );
-	} elseif ( 'VIEW_LIMIT' === $error ) {
-		$text = __( 'SportStatsAPI: your free key reached 30,000 views this month: widgets show no data until the month ends. Upgrade: https://sportstatsapi.com/pricing/', 'sportstatsapi-live-scores' );
+	} elseif ( 'CREDIT_REQUIRED' === $error ) {
+		$text = __( 'SportStatsAPI: your key is blocked because the "Data by SportStatsAPI" link was hidden on a website, so widgets show no data. Make the link visible again, then write to support@sportstatsapi.com.', 'sportstatsapi-live-scores' );
+	} elseif ( in_array( $error, array( 'VIEW_LIMIT', 'ALLOWANCE_USED' ), true ) ) {
+		$text = __( 'SportStatsAPI: this month’s widget views are used. Widgets show no new data until the next month starts. More views: https://sportstatsapi.com/pricing/', 'sportstatsapi-live-scores' );
 	}
 	if ( isset( $text ) ) {
 		// The view limit comes back every month: a new month is a new condition.
-		$out['key'] = array( md5( $key . '|' . $error . ( 'VIEW_LIMIT' === $error ? '|' . gmdate( 'Y-m' ) : '' ) ), $text );
+		$out['key'] = array( md5( $key . '|' . $error . ( in_array( $error, array( 'VIEW_LIMIT', 'ALLOWANCE_USED' ), true ) ? '|' . gmdate( 'Y-m' ) : '' ) ), $text );
+	}
+	$status = isset( $out['key'] ) ? null : sportstatsapi_status();
+	$views  = $status ? $status['views'] : array();
+	if ( '' !== sportstatsapi_views_text( $views ) && gmdate( 'Y-m-d' ) < (string) ( isset( $views['resets'] ) ? $views['resets'] : '' ) ) { // Not last month's.
+		$out['views'] = array( md5( sportstatsapi_views_level( $views ) . '|' . $views['resets'] ), sportstatsapi_views_text( $views ) );
 	}
 	if ( 0 === strpos( $key, 'ssw_free_' ) && ! sportstatsapi_settings()['credit'] ) {
 		$out['credit'] = array( md5( $key ), __( 'SportStatsAPI: your free key needs your yes to the small "Data by SportStatsAPI" link; free widgets are hidden until you tick it in Settings.', 'sportstatsapi-live-scores' ) );
@@ -338,7 +351,7 @@ function sportstatsapi_settings_page() {
 			<code>[sportstatsapi widget="table" competition="england--premier-league"]</code>
 		</p>
 		<p>
-			<?php esc_html_e( 'Widgets show on your site once it is connected: Connect creates a free SportStatsAPI key (live scores, tables, fixtures, ticker, next match and calendar for the free competitions, 25,000 views a month, with a small "Data by SportStatsAPI" link in each widget). A paid key opens all 19 widgets and every competition, and removes the credit link.', 'sportstatsapi-live-scores' ); ?>
+			<?php esc_html_e( 'Widgets show on your site once it is connected: Connect creates a free SportStatsAPI key (live scores, tables, fixtures, ticker, next match and calendar for the free competitions, with a small "Data by SportStatsAPI" link in each widget). A plan opens more: when your plan changes, this site follows by itself.', 'sportstatsapi-live-scores' ); ?>
 		</p>
 
 		<?php if ( '' === $problem ) : ?>
@@ -359,6 +372,8 @@ function sportstatsapi_settings_page() {
 		<?php else : ?>
 			<p class="description"><?php echo esc_html( $problem . ' ' . __( 'Paste the widget key from your SportStatsAPI account below.', 'sportstatsapi-live-scores' ) ); ?></p>
 		<?php endif; ?>
+
+		<?php sportstatsapi_overview(); ?>
 
 		<form method="post" action="options.php">
 			<?php settings_fields( 'sportstatsapi' ); ?>
@@ -385,7 +400,7 @@ function sportstatsapi_settings_page() {
 							<input type="checkbox" name="sportstatsapi_settings[credit]" value="1" <?php checked( $s['credit'] ); ?>>
 							<?php esc_html_e( 'Yes, free widgets may show a small "Data by SportStatsAPI" link', 'sportstatsapi-live-scores' ); ?>
 						</label>
-						<p class="description"><?php esc_html_e( 'Required for a free key: without it free widgets are not shown. Paid keys show no link.', 'sportstatsapi-live-scores' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Required for a free key: without it free widgets are not shown. The Basic plan shows the link too; larger plans show none in their sports.', 'sportstatsapi-live-scores' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -402,7 +417,7 @@ function sportstatsapi_settings_page() {
 					<th scope="row"><label for="sportstatsapi-accent"><?php esc_html_e( 'Accent colour', 'sportstatsapi-live-scores' ); ?></label></th>
 					<td>
 						<input type="text" id="sportstatsapi-accent" name="sportstatsapi_settings[accent]" value="<?php echo esc_attr( $s['accent'] ); ?>" placeholder="#2340F5" pattern="#[0-9a-fA-F]{6}" size="9" maxlength="7">
-						<p class="description"><?php esc_html_e( 'Your brand colour as #RRGGBB. Applies with a paid key.', 'sportstatsapi-live-scores' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Your brand colour as #RRGGBB. Applies where your plan shows no credit link.', 'sportstatsapi-live-scores' ); ?></p>
 					</td>
 				</tr>
 				<tr>
