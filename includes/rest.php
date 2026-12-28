@@ -52,6 +52,11 @@ function sportstatsapi_rest_routes() {
 					'default'           => '',
 					'sanitize_callback' => 'sanitize_text_field',
 				),
+				'widget' => array( // The widget's kind: what the site's key opens depends on it.
+					'type'              => 'string',
+					'default'           => 'table',
+					'sanitize_callback' => 'sanitize_key',
+				),
 			),
 		)
 	);
@@ -74,8 +79,10 @@ function sportstatsapi_rest_routes() {
 add_action( 'rest_api_init', 'sportstatsapi_rest_routes' );
 
 /**
- * GET /sportstatsapi/v1/competitions?search=premier: up to 20 competitions from
- * the API's search (/api/widget/v1/competitions, each query kept 10 minutes).
+ * GET /sportstatsapi/v1/competitions?search=premier&widget=table: up to 20
+ * competitions from the API's search (/api/widget/v1/competitions, each query kept
+ * 10 minutes; a minute with a key: its answers say whether the site's key opens
+ * the widget there, which changes with the plan).
  * Before that endpoint is live (404): the full list, filtered here.
  *
  * @param WP_REST_Request $request Request.
@@ -87,19 +94,29 @@ function sportstatsapi_rest_competitions( WP_REST_Request $request ) {
 		return rest_ensure_response( array() );
 	}
 	$search = function_exists( 'mb_substr' ) ? mb_substr( $search, 0, 100 ) : substr( $search, 0, 100 );
-	$cache  = 'sportstatsapi_cs_' . md5( strtolower( $search ) );
+	$key    = sportstatsapi_key();
+	$widget = '' === $key ? '' : $request['widget'];
+	$cache  = 'sportstatsapi_cs_' . md5( strtolower( $search ) . '|' . $widget . '|' . $key );
 	$hit    = get_transient( $cache );
 	if ( is_array( $hit ) ) {
 		return rest_ensure_response( $hit );
 	}
-	$url  = add_query_arg(
-		array(
-			'q'     => rawurlencode( $search ),
-			'limit' => 20,
-		),
-		SPORTSTATSAPI_API . '/api/widget/v1/competitions'
+	$args   = array(
+		'q'     => rawurlencode( $search ),
+		'limit' => 20,
 	);
-	$res  = wp_remote_get( $url, array( 'timeout' => 8 ) );
+	$origin = sportstatsapi_origin(); // The key works on its own websites only.
+	if ( '' !== $key ) {
+		$args['key'] = rawurlencode( $key );
+		$args['w']   = rawurlencode( $widget );
+	}
+	$res  = wp_remote_get(
+		add_query_arg( $args, SPORTSTATSAPI_API . '/api/widget/v1/competitions' ),
+		array(
+			'timeout' => 8,
+			'headers' => '' === $key || '' === $origin ? array() : array( 'Origin' => $origin ),
+		)
+	);
 	$code = is_wp_error( $res ) ? 0 : wp_remote_retrieve_response_code( $res );
 	if ( 404 === $code ) {
 		$out = sportstatsapi_search_full_list( $search );
@@ -114,6 +131,8 @@ function sportstatsapi_rest_competitions( WP_REST_Request $request ) {
 					'country' => isset( $c['country'] ) ? (string) $c['country'] : '',
 					'sport'   => isset( $c['sport'] ) ? (string) $c['sport'] : '',
 					'free'    => isset( $c['free'] ) ? (bool) $c['free'] : null,
+					'open'    => isset( $c['open'] ) ? (bool) $c['open'] : null,
+					'reason'  => isset( $c['reason'] ) && is_string( $c['reason'] ) ? sanitize_text_field( $c['reason'] ) : '', // The API's code when not open.
 				);
 			}
 		}
@@ -123,7 +142,7 @@ function sportstatsapi_rest_competitions( WP_REST_Request $request ) {
 	if ( null === $out ) {
 		return new WP_Error( 'sportstatsapi_unavailable', __( 'SportStatsAPI cannot be reached right now.', 'sportstatsapi-live-scores' ), array( 'status' => 502 ) );
 	}
-	set_transient( $cache, $out, 10 * MINUTE_IN_SECONDS );
+	set_transient( $cache, $out, '' === $key ? 10 * MINUTE_IN_SECONDS : MINUTE_IN_SECONDS );
 	return rest_ensure_response( $out );
 }
 

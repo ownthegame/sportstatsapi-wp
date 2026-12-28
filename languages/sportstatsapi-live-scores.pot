@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SportStatsAPI Live Scores & League Tables 0.1.0\n"
+"Project-Id-Version: SportStatsAPI Live Scores & League Tables 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sportstatsapi-live-scores\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-23T07:17:40+00:00\n"
+"POT-Creation-Date: 2026-12-28T12:52:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sportstatsapi-live-scores\n"
@@ -40,12 +40,12 @@ msgstr ""
 msgid "https://sportstatsapi.com/"
 msgstr ""
 
-#: includes/rest.php:124
-#: includes/rest.php:178
+#: includes/rest.php:143
+#: includes/rest.php:197
 msgid "SportStatsAPI cannot be reached right now."
 msgstr ""
 
-#: includes/rest.php:174
+#: includes/rest.php:193
 msgid "Unknown competition."
 msgstr ""
 
@@ -111,12 +111,12 @@ msgid "Auto (the visitor’s setting)"
 msgstr ""
 
 #: includes/settings.php:320
-#: assets/editor.js:191
+#: assets/editor.js:204
 msgid "Light"
 msgstr ""
 
 #: includes/settings.php:321
-#: assets/editor.js:191
+#: assets/editor.js:204
 msgid "Dark"
 msgstr ""
 
@@ -187,12 +187,12 @@ msgid "Required for a free key: without it free widgets are not shown. Paid keys
 msgstr ""
 
 #: includes/settings.php:392
-#: assets/editor.js:191
+#: assets/editor.js:204
 msgid "Theme"
 msgstr ""
 
 #: includes/settings.php:402
-#: assets/editor.js:193
+#: assets/editor.js:206
 msgid "Accent colour"
 msgstr ""
 
@@ -201,7 +201,7 @@ msgid "Your brand colour as #RRGGBB. Applies with a paid key."
 msgstr ""
 
 #: includes/settings.php:409
-#: assets/editor.js:192
+#: assets/editor.js:205
 msgid "Language"
 msgstr ""
 
@@ -306,7 +306,7 @@ msgid "Free widgets show a small \"Data by SportStatsAPI\" link. Agree to it in 
 msgstr ""
 
 #: includes/widgets.php:502
-#: assets/editor.js:121
+#: assets/editor.js:130
 msgid "Team"
 msgstr ""
 
@@ -318,225 +318,230 @@ msgstr ""
 msgid "Pts"
 msgstr ""
 
-#: assets/editor.js:35
+#: assets/editor.js:41
+#: assets/editor.js:99
 msgid "paid"
 msgstr ""
 
-#: assets/editor.js:94
+#: assets/editor.js:102
 msgid "Competition"
 msgstr ""
 
-#: assets/editor.js:95
+#: assets/editor.js:103
 msgid "Type a league, cup or country."
 msgstr ""
 
-#: assets/editor.js:115
+#: assets/editor.js:124
 msgid "Choose a team"
 msgstr ""
 
-#: assets/editor.js:115
+#: assets/editor.js:124
 msgid "No team"
 msgstr ""
 
-#: assets/editor.js:122
+#: assets/editor.js:131
 msgid "Loading teams…"
 msgstr ""
 
-#: assets/editor.js:122
+#: assets/editor.js:131
 msgid "Optional: highlights or filters one team."
 msgstr ""
 
-#: assets/editor.js:141
+#: assets/editor.js:150
 msgid "Size"
 msgstr ""
 
-#: assets/editor.js:141
+#: assets/editor.js:150
 msgid "Default"
 msgstr ""
 
-#: assets/editor.js:141
+#: assets/editor.js:150
 msgid "Compact"
 msgstr ""
 
-#: assets/editor.js:141
+#: assets/editor.js:150
 msgid "Standard"
 msgstr ""
 
-#: assets/editor.js:141
+#: assets/editor.js:150
 msgid "Full"
 msgstr ""
 
-#: assets/editor.js:142
+#: assets/editor.js:151
 msgid "View"
 msgstr ""
 
-#: assets/editor.js:142
+#: assets/editor.js:151
 msgid "By round"
 msgstr ""
 
-#: assets/editor.js:142
+#: assets/editor.js:151
 msgid "By date"
 msgstr ""
 
-#: assets/editor.js:143
+#: assets/editor.js:152
 msgid "Rows"
 msgstr ""
 
-#: assets/editor.js:143
+#: assets/editor.js:152
 msgid "Empty: the default."
 msgstr ""
 
-#: assets/editor.js:144
+#: assets/editor.js:153
 msgid "Round"
 msgstr ""
 
-#: assets/editor.js:144
+#: assets/editor.js:153
 msgid "Empty: the current round."
 msgstr ""
 
-#: assets/editor.js:145
+#: assets/editor.js:154
 msgid "Statistic"
 msgstr ""
 
-#: assets/editor.js:145
+#: assets/editor.js:154
 msgid "Goals"
 msgstr ""
 
-#: assets/editor.js:145
+#: assets/editor.js:154
 msgid "Assists"
 msgstr ""
 
-#: assets/editor.js:145
+#: assets/editor.js:154
 msgid "Cards"
 msgstr ""
 
-#: assets/editor.js:145
+#: assets/editor.js:154
 msgid "Rating"
 msgstr ""
 
-#: assets/editor.js:146
+#: assets/editor.js:155
 msgid "Style"
 msgstr ""
 
-#: assets/editor.js:146
+#: assets/editor.js:155
 msgid "List of facts"
 msgstr ""
 
-#: assets/editor.js:146
+#: assets/editor.js:155
 msgid "One big fact"
 msgstr ""
 
-#: assets/editor.js:147
+#: assets/editor.js:156
 msgid "Language buttons"
 msgstr ""
 
-#: assets/editor.js:148
+#: assets/editor.js:157
 msgid "Match"
 msgstr ""
 
-#: assets/editor.js:148
+#: assets/editor.js:157
 msgid "A match code or its page path on sportstatsapi.com. Empty: the team’s live, next or last match."
 msgstr ""
 
-#: assets/editor.js:149
+#: assets/editor.js:158
 msgid "Teams"
 msgstr ""
 
-#: assets/editor.js:149
+#: assets/editor.js:158
 msgid "Team names, comma separated. Empty: the leading teams."
 msgstr ""
 
-#: assets/editor.js:150
+#: assets/editor.js:159
 msgid "More competitions"
 msgstr ""
 
-#: assets/editor.js:150
+#: assets/editor.js:159
 msgid "Competition keys, comma separated (paid plan)."
 msgstr ""
 
-#: assets/editor.js:151
+#: assets/editor.js:160
 msgid "Player"
 msgstr ""
 
-#: assets/editor.js:151
+#: assets/editor.js:160
 msgid "The player’s name as the website writes it, e.g. joao-pedro."
 msgstr ""
 
-#: assets/editor.js:152
+#: assets/editor.js:161
 msgid "Tournament"
 msgstr ""
 
-#: assets/editor.js:152
+#: assets/editor.js:161
 msgid "A tournament for the live tab, e.g. us-open."
 msgstr ""
 
-#: assets/editor.js:153
+#: assets/editor.js:162
 msgid "TV country"
 msgstr ""
 
-#: assets/editor.js:153
+#: assets/editor.js:162
 msgid "Shows TV channels in this country, e.g. United Kingdom."
 msgstr ""
 
-#: assets/editor.js:167
+#: assets/editor.js:176
 msgid "Connect SportStatsAPI to see this widget: the preview and your visitors need the site’s widget key."
 msgstr ""
 
-#: assets/editor.js:168
-#: assets/editor.js:171
+#: assets/editor.js:177
+#: assets/editor.js:180
 msgid "Settings → SportStatsAPI"
 msgstr ""
 
-#: assets/editor.js:170
+#: assets/editor.js:179
 msgid "Visitors do not see this widget yet: agree to the “Data by SportStatsAPI” link in Settings → SportStatsAPI."
 msgstr ""
 
-#: assets/editor.js:173
-msgid "This widget needs a paid SportStatsAPI plan: with a free key it shows “Widget not available”."
+#: assets/editor.js:182
+msgid "Your SportStatsAPI widget views of this month are used: visitors see no new data until the next month starts."
 msgstr ""
 
-#: assets/editor.js:173
-msgid "This competition needs a paid plan key (Settings → SportStatsAPI)."
+#: assets/editor.js:184
+msgid "Your SportStatsAPI key is blocked because the “Data by SportStatsAPI” link was hidden on a website: see your account page."
 msgstr ""
 
-#: assets/editor.js:176
+#: assets/editor.js:186
+msgid "Your SportStatsAPI plan does not include this widget for this competition: visitors see “Widget not available”."
+msgstr ""
+
+#: assets/editor.js:189
 msgid "Choose a team in the block settings."
 msgstr ""
 
-#: assets/editor.js:179
+#: assets/editor.js:192
 msgid "Choose a team or enter a match in the block settings."
 msgstr ""
 
-#: assets/editor.js:182
+#: assets/editor.js:195
 msgid "Enter a player in the block settings."
 msgstr ""
 
-#: assets/editor.js:185
+#: assets/editor.js:198
 msgid "Widget"
 msgstr ""
 
-#: assets/editor.js:190
+#: assets/editor.js:203
 msgid "Look"
 msgstr ""
 
-#: assets/editor.js:191
-#: assets/editor.js:192
+#: assets/editor.js:204
+#: assets/editor.js:205
 msgid "Site default"
 msgstr ""
 
-#: assets/editor.js:191
+#: assets/editor.js:204
 msgid "Auto"
 msgstr ""
 
-#: assets/editor.js:193
+#: assets/editor.js:206
 msgid "#RRGGBB. Applies with a paid key."
 msgstr ""
 
-#: assets/editor.js:194
+#: assets/editor.js:207
 msgid "Use the page’s font"
 msgstr ""
 
-#: assets/editor.js:198
+#: assets/editor.js:211
 msgid "Choose a competition."
 msgstr ""
 

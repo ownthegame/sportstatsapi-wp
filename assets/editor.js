@@ -18,7 +18,7 @@
 	var icon = { src: el( 'svg', { viewBox: '0 0 24 24', xmlns: 'http://www.w3.org/2000/svg' },
 		el( 'rect', { width: 24, height: 24, rx: 5, fill: '#2340F5' } ),
 		el( 'path', { d: 'M7 17v-5M12 17V7M17 17v-8', stroke: '#FFFFFF', strokeWidth: 2.4, strokeLinecap: 'round', fill: 'none' } ) ) };
-	var comps = {}; // competition key: {key, name, country, sport, free}, as searched
+	var comps = {}; // widget kind + competition key: {key, name, country, sport, free, open}, as searched
 
 	// A team's name slug, as the embed script makes it: data-team takes it in every
 	// widget (the table and scores highlight by name; codes work only server-side).
@@ -32,7 +32,13 @@
 	}
 
 	function compLabel( x ) {
-		return x.name + ( x.country ? ' · ' + x.country : '' ) + ( x.sport && x.sport.toLowerCase() !== 'soccer' ? ' · ' + x.sport : '' ) + ( x.free === false ? ' · ' + __( 'paid', 'sportstatsapi-live-scores' ) : '' );
+		return x.name + ( x.country ? ' · ' + x.country : '' ) + ( x.sport && x.sport.toLowerCase() !== 'soccer' ? ' · ' + x.sport : '' );
+	}
+
+	// open: whether the site's key opens the widget there; null without a working key.
+	function notInPlan( x ) { return x.open === false && ( ! x.reason || x.reason === 'PLAN_REQUIRED' ); }
+	function lockedLabel( x ) {
+		return compLabel( x ) + ( notInPlan( x ) || ( x.open == null && x.free === false ) ? ' · ' + __( 'paid', 'sportstatsapi-live-scores' ) : '' );
 	}
 
 	// The data-* attributes, as the PHP render builds them (includes/widgets.php).
@@ -57,6 +63,7 @@
 			var doc = box.ownerDocument, win = doc.defaultView;
 			var host = doc.createElement( 'div' );
 			host.className = 'sportstats-widget';
+			host.setAttribute( 'data-preview', '1' ); // the editor's previews are not views of the site
 			Object.keys( props.attrs ).forEach( function ( k ) { host.setAttribute( 'data-' + k, props.attrs[ k ] ); } );
 			box.innerHTML = '';
 			box.appendChild( host );
@@ -74,21 +81,22 @@
 	}
 
 	function CompetitionPicker( props ) {
-		var a = props.attributes;
+		var a = props.attributes, kind = props.kind;
 		var st = useState( [] ), list = st[ 0 ], setList = st[ 1 ];
 		var timer = useRef();
 		function search( q ) {
 			clearTimeout( timer.current );
 			timer.current = setTimeout( function () {
-				wp.apiFetch( { path: '/sportstatsapi/v1/competitions?search=' + encodeURIComponent( q || '' ) } ).then( function ( r ) {
-					r.forEach( function ( x ) { comps[ x.key ] = x; } );
+				wp.apiFetch( { path: '/sportstatsapi/v1/competitions?search=' + encodeURIComponent( q || '' ) + '&widget=' + kind } ).then( function ( r ) {
+					r.forEach( function ( x ) { comps[ kind + ' ' + x.key ] = x; } );
 					setList( r );
 				}, function () { setList( [] ); } );
 			}, q ? 250 : 0 );
 		}
-		var options = list.map( function ( x ) { return { value: x.key, label: compLabel( x ) }; } );
+		var options = list.map( function ( x ) { return { value: x.key, label: lockedLabel( x ) }; } );
+		// 0.1.0 saved the mark in the name.
 		if ( a.competition && ! options.some( function ( o ) { return o.value === a.competition; } ) ) {
-			options.unshift( { value: a.competition, label: a.competitionName || a.competition } );
+			options.unshift( { value: a.competition, label: ( a.competitionName || a.competition ).replace( ' · ' + __( 'paid', 'sportstatsapi-live-scores' ), '' ) } );
 		}
 		return el( c.ComboboxControl, {
 			label: __( 'Competition', 'sportstatsapi-live-scores' ),
@@ -97,7 +105,8 @@
 			options: options,
 			onFilterValueChange: search,
 			onChange: function ( v ) {
-				props.setAttributes( { competition: v || '', competitionName: v && comps[ v ] ? compLabel( comps[ v ] ) : '', team: '', teamName: '' } );
+				var x = comps[ kind + ' ' + v ];
+				props.setAttributes( { competition: v || '', competitionName: v && x ? compLabel( x ) : '', team: '', teamName: '' } );
 			},
 			__nextHasNoMarginBottom: true,
 		} );
@@ -160,8 +169,8 @@
 		return function Edit( props ) {
 			var a = props.attributes, set = props.setAttributes;
 			var blockProps = be.useBlockProps();
-			var paidKey = /^wk_live_/.test( cfg.key || '' );
-			var comp = comps[ a.competition ];
+			var comp = comps[ w.kind + ' ' + a.competition ];
+			var picker = { attributes: a, setAttributes: set, kind: w.kind };
 			var notices = [];
 			var connect = ! cfg.key ? el( c.Notice, { status: 'info', isDismissible: false },
 				__( 'Connect SportStatsAPI to see this widget: the preview and your visitors need the site’s widget key.', 'sportstatsapi-live-scores' ) + ' ',
@@ -169,8 +178,12 @@
 				: /^ssw_free_/.test( cfg.key ) && ! cfg.credit ? el( c.Notice, { status: 'warning', isDismissible: false },
 					__( 'Visitors do not see this widget yet: agree to the “Data by SportStatsAPI” link in Settings → SportStatsAPI.', 'sportstatsapi-live-scores' ) + ' ',
 					el( 'a', { href: cfg.settings, target: '_blank', rel: 'noopener' }, __( 'Settings → SportStatsAPI', 'sportstatsapi-live-scores' ) ) ) : null;
-			if ( ! paidKey && ( ! w.free || ( comp && comp.free === false ) ) ) {
-				notices.push( ! w.free ? __( 'This widget needs a paid SportStatsAPI plan: with a free key it shows “Widget not available”.', 'sportstatsapi-live-scores' ) : __( 'This competition needs a paid plan key (Settings → SportStatsAPI).', 'sportstatsapi-live-scores' ) );
+			if ( comp && ( comp.reason === 'VIEW_LIMIT' || comp.reason === 'ALLOWANCE_USED' ) ) {
+				notices.push( __( 'Your SportStatsAPI widget views of this month are used: visitors see no new data until the next month starts.', 'sportstatsapi-live-scores' ) );
+			} else if ( comp && comp.reason === 'CREDIT_REQUIRED' ) {
+				notices.push( __( 'Your SportStatsAPI key is blocked because the “Data by SportStatsAPI” link was hidden on a website: see your account page.', 'sportstatsapi-live-scores' ) );
+			} else if ( comp && notInPlan( comp ) ) { // a competition saved earlier: the preview itself says when it is not available
+				notices.push( __( 'Your SportStatsAPI plan does not include this widget for this competition: visitors see “Widget not available”.', 'sportstatsapi-live-scores' ) );
 			}
 			if ( w.team === 'required' && ! a.team ) {
 				notices.push( __( 'Choose a team in the block settings.', 'sportstatsapi-live-scores' ) );
@@ -183,7 +196,7 @@
 			}
 			var inspector = el( be.InspectorControls, null,
 				el( c.PanelBody, { title: __( 'Widget', 'sportstatsapi-live-scores' ) },
-					row( el( CompetitionPicker, props ), 'c' ),
+					row( el( CompetitionPicker, picker ), 'c' ),
 					row( w.team !== 'none' && a.competition ? el( TeamPicker, { attributes: a, setAttributes: set, required: w.team === 'required' } ) : null, 't' ),
 					w.options.map( function ( n ) { return row( optionControl( n, a, set ), n ); } )
 				),
@@ -195,7 +208,7 @@
 				)
 			);
 			var body = ! a.competition
-				? el( c.Placeholder, { icon: icon.src, label: wp.blocks.getBlockType( props.name ).title, instructions: __( 'Choose a competition.', 'sportstatsapi-live-scores' ) }, el( 'div', { style: { width: '100%', maxWidth: '420px' } }, el( CompetitionPicker, props ) ) )
+				? el( c.Placeholder, { icon: icon.src, label: wp.blocks.getBlockType( props.name ).title, instructions: __( 'Choose a competition.', 'sportstatsapi-live-scores' ) }, el( 'div', { style: { width: '100%', maxWidth: '420px' } }, el( CompetitionPicker, picker ) ) )
 				: el( 'div', null,
 					connect,
 					notices.map( function ( t, i ) { return el( c.Notice, { key: i, status: 'warning', isDismissible: false }, t ); } ),
